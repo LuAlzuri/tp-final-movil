@@ -57,6 +57,19 @@
                     <p class="small">@periodoResultado</p>
                     <GrillaInforme Titulo="Total del período" Primera="Indicador" Segunda="Total"
                                    Filas="@(new[] { (actual.EtiquetaTotal, resultado.Total.ToString("N0")) })" />
+                    @if (actual.Tipo is "servicios-completos" or "servicios-incompletos")
+                    {
+                        <h3 class="h6 fw-bold mt-3">Detalle de las atenciones</h3>
+                        @if (resultado.Turnos is { } atenciones)
+                        {
+                            <p class="small">Período según la fecha de finalización en Argentina. El veterinario es quien registró la atención.</p>
+                            <GrillaTurnosInforme Turnos="@atenciones" />
+                        }
+                        else
+                        {
+                            <p class="alert alert-warning" role="alert">El detalle de las atenciones no está disponible en esta versión del servidor.</p>
+                        }
+                    }
                     @if (resultado.Solicitudes is { } solicitudes)
                     {
                         <h3 class="h6 fw-bold mt-3">Solicitudes por día</h3>

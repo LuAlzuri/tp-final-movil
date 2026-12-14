@@ -16,8 +16,13 @@ internal sealed record DefinicionInforme(string Tipo, string Titulo, string Etiq
 internal sealed record SolicitudesPorDia(DateOnly Fecha, int Cantidad);
 internal sealed record PatologiaInforme(string Descripcion, int Cantidad);
 internal sealed record ObservacionInforme(int TurnoId, DateOnly Fecha, string Observacion);
+public sealed record ServicioAtencionInforme(int ServicioId, string Descripcion, bool Completado);
+public sealed record TurnoAtendidoInforme(int TurnoId, DateOnly? FechaCupo, DateOnly FechaFinalizacion,
+    int PerroId, string PerroNombre, int TutorId, string TutorNombre,
+    int? VeterinarioId, string? VeterinarioNombre, List<ServicioAtencionInforme> Servicios);
 internal sealed record DatosInforme(int Total, List<SolicitudesPorDia>? Solicitudes,
-    List<PatologiaInforme>? Patologias, List<ObservacionInforme>? Observaciones);
+    List<PatologiaInforme>? Patologias, List<ObservacionInforme>? Observaciones,
+    List<TurnoAtendidoInforme>? Turnos = null);
 
 internal sealed class ReportesApi(ApiGestion api)
 {
