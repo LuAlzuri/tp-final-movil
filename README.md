@@ -14,7 +14,7 @@ El proceso abarca desde la solicitud hasta la finalización del turno, con contr
 
 El administrador crea las cuentas de los veterinarios y estos registran a los tutores. Los permisos se comprueban en la API; las consultas del tutor se restringen a sus propias mascotas y turnos.
 
-**Alcance actual de la interfaz.** Quedan pendientes las pantallas para cambiar la contraseña y quitar la foto de un perro.
+**Alcance actual de la interfaz.** La app permite cambiar la contraseña propia y quitar la foto de una mascota. El cambio de contraseña está disponible en el menú de administrador y veterinario y mediante el botón de candado del inicio del tutor; exige la contraseña actual y repetir la nueva, y solicita iniciar sesión nuevamente. No incluye restablecer contraseñas de otras cuentas.
 
 ## Cómo se gestiona un turno
 
@@ -212,7 +212,7 @@ Las fotos se guardan en `turnero_peluqueria/wwwroot/uploads`. Al desplegar, esa 
 | Rol | Caso de uso | Pantalla o acción en la app | Estado |
 | --- | --- | --- | --- |
 | Todos | Iniciar y cerrar sesión. | Inicio de sesión y menú del rol | Realizado |
-| Todos | Cambiar la contraseña propia. | Falta el formulario de cambio de contraseña | Pendiente |
+| Todos | Cambiar la contraseña propia. | Menú → Cambiar contraseña; candado en el inicio del tutor | Realizado |
 | Tutor | Consultar sus perros. | Inicio del tutor y menú de cada mascota | Realizado |
 | Tutor | Consultar cupos y servicios. | Solicitar turno | Realizado |
 | Tutor | Solicitar un turno con uno a diez servicios. | Solicitar turno → Confirmar | Realizado |
@@ -220,7 +220,7 @@ Las fotos se guardan en `turnero_peluqueria/wwwroot/uploads`. Al desplegar, esa 
 | Tutor | Consultar el estado y el historial de sus turnos. | Estados de turnos y Consultar historial | Realizado |
 | Veterinario | Gestionar tutores y teléfonos. | Listado de tutores → Detalle | Realizado |
 | Veterinario | Gestionar perros y agregar o reemplazar sus fotos. | Detalle del tutor → Sus perros → Gestionar | Realizado |
-| Veterinario | Quitar la foto de un perro. | Falta la acción en Editar perro | Pendiente |
+| Veterinario | Quitar la foto de un perro. | Editar perro → Quitar foto → Confirmar | Realizado |
 | Veterinario | Consultar la ficha del perro y sus patologías. | Detalle del perro | Realizado |
 | Veterinario | Asignar, editar y quitar patologías de un perro. | Agregar o editar perro → Patologías | Realizado |
 | Veterinario | Gestionar cupos diarios y consultar los turnos aprobados de cada fecha. | Cupos | Realizado |
@@ -281,3 +281,9 @@ El script idempotente de esta migración ejecuta el UPDATE mediante EXEC para ev
 
 
 En la app, el diálogo de vetos controla el cierre por Escape mediante el evento nativo cancel y un atributo data-ocupado. Esto evita emitir atributos Razor no reconocidos por el WebView de Android y mantiene el bloqueo de cierre durante el envío. La prueba de diálogos requiere Node.js y no depende de la API ni de una base de datos.
+
+### Cambio de contraseña y eliminación de fotos
+
+Estas acciones reutilizan los endpoints existentes y no requieren migraciones ni cambios en la API. Cada usuario cambia únicamente su propia contraseña con la actual y una nueva de al menos 12 caracteres, manteniendo el límite de 128 y la confirmación en el cliente. El veterinario define la contraseña inicial del tutor al crearlo; no existe un restablecimiento de contraseñas ajenas. La API invalida los tokens anteriores tras el cambio y la app cierra su sesión local.
+
+Quitar foto requiere rol veterinario y confirmación. El borrado se aplica inmediatamente, conserva la mascota y descarta la selección local de reemplazo tras el éxito; para volver a tener una foto se debe subir otra. Ante un error se conserva la vista y se permite reintentar. Queda pendiente verificar ambas pantallas en un dispositivo Android contra la API publicada.

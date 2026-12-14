@@ -1,0 +1,86 @@
+@page "/cuenta/cambiar-contrasena"
+@attribute [Authorize]
+@layout InicioLayout
+@implements IDisposable
+@inject ApiGestion Api
+@inject SesionService Sesion
+@inject NavigationManager Navegacion
+
+<section class="gestion-pantalla">
+    <div class="gestion-panel">
+        <h1 class="gestion-titulo mb-3">Cambiar contraseña</h1>
+        @if (completado)
+        {
+            <div class="gestion-tarjeta">
+                <p role="status">La contraseña se actualizó. Volvé a iniciar sesión con tu nueva contraseña.</p>
+                <button class="btn gestion-principal rounded-pill" @onclick="SalirAsync">Iniciar sesión</button>
+            </div>
+        }
+        else
+        {
+            <EditForm Model="datos" OnValidSubmit="GuardarAsync" class="gestion-tarjeta gestion-formulario d-grid gap-3" novalidate>
+                <DataAnnotationsValidator />
+                <p class="mb-0">Al cambiarla, se cerrarán tus sesiones anteriores.</p>
+                <div>
+                    <label for="clave-actual" class="form-label fw-semibold">Contraseña actual</label>
+                    <CampoContrasena Id="clave-actual" Autocomplete="current-password" Disabled="@ocupado" @bind-Value="datos.ContrasenaActual" />
+                    <ValidationMessage For="() => datos.ContrasenaActual" />
+                </div>
+                <div>
+                    <label for="clave-nueva" class="form-label fw-semibold">Contraseña nueva</label>
+                    <CampoContrasena Id="clave-nueva" Disabled="@ocupado" DescribedBy="ayuda-clave" @bind-Value="datos.ContrasenaNueva" />
+                    <p id="ayuda-clave" class="form-text">Al menos 12 caracteres y distinta de la actual.</p>
+                    <ValidationMessage For="() => datos.ContrasenaNueva" />
+                </div>
+                <div>
+                    <label for="clave-repetir" class="form-label fw-semibold">Repetir contraseña nueva</label>
+                    <CampoContrasena Id="clave-repetir" Disabled="@ocupado" @bind-Value="datos.RepetirContrasena" />
+                    <ValidationMessage For="() => datos.RepetirContrasena" />
+                </div>
+                @if (error is not null)
+                {
+                    <p class="alert alert-danger mb-0" role="alert">@error</p>
+                }
+                <div class="d-flex justify-content-end flex-wrap gap-2">
+                    <button type="button" class="btn gestion-neutro rounded-pill" disabled="@ocupado" @onclick="Cancelar">Cancelar</button>
+                    <button type="submit" class="btn gestion-principal rounded-pill" disabled="@ocupado">@(ocupado ? "Guardando…" : "Guardar")</button>
+                </div>
+            </EditForm>
+        }
+    </div>
+</section>
+
+@code {
+    private readonly DatosCambioContrasena datos = new();
+    private readonly CancellationTokenSource cancelacion = new();
+    private bool ocupado;
+    private bool completado;
+    private string? error;
+
+    private async Task GuardarAsync()
+    {
+        if (ocupado) return;
+        error = null;
+        if (datos.ContrasenaActual == datos.ContrasenaNueva)
+        {
+            error = "La contraseña nueva debe ser distinta de la actual.";
+            return;
+        }
+        ocupado = true;
+        try
+        {
+            await Api.CambiarContrasenaAsync(datos, cancelacion.Token);
+            completado = true;
+            datos.Limpiar();
+            await Sesion.CerrarSesionAsync();
+            Navegacion.NavigateTo("/?contrasenaActualizada=true", replace: true);
+        }
+        catch (GestionApiException ex) { error = ex.Message; }
+        catch (OperationCanceledException) when (cancelacion.IsCancellationRequested) { }
+        finally { ocupado = false; }
+    }
+
+    private void Cancelar() { datos.Limpiar(); Navegacion.NavigateTo("/inicio"); }
+    private async Task SalirAsync() { await Sesion.CerrarSesionAsync(); Navegacion.NavigateTo("/", replace: true); }
+    public void Dispose() { datos.Limpiar(); cancelacion.Cancel(); cancelacion.Dispose(); }
+}

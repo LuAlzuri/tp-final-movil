@@ -30,6 +30,10 @@
         }
         else
         {
+            @if (ContrasenaActualizada)
+            {
+                <p class="alert alert-success" role="status">Contraseña actualizada. Iniciá sesión con tu nueva contraseña.</p>
+            }
             <EditForm Model="credenciales" OnValidSubmit="IniciarSesionAsync"
                       OnInvalidSubmit="LimpiarError" class="login-formulario d-grid mx-auto text-start" novalidate>
                 <DataAnnotationsValidator />
@@ -65,6 +69,8 @@
 </main>
 
 @code {
+    [SupplyParameterFromQuery(Name = "contrasenaActualizada")]
+    public bool ContrasenaActualizada { get; set; }
     private readonly Credenciales credenciales = new();
     private bool comprobando = true;
     private bool enviando;

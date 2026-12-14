@@ -6,6 +6,13 @@ namespace Turnero.App.Seguridad;
 
 public sealed class ApiGestion(SesionService sesion)
 {
+    internal async Task CambiarContrasenaAsync(DatosCambioContrasena datos, CancellationToken ct)
+    {
+        using var contenido = JsonContent.Create(new { datos.ContrasenaActual, datos.ContrasenaNueva });
+        using var respuesta = await EnviarAsync(HttpMethod.Post, "api/autenticacion/cambiar-contrasena",
+            ct, contenido, recurso: "contrasena");
+    }
+
     internal async Task<List<T>> ListarPaginadoAsync<T>(string ruta, CancellationToken ct, string? recurso = null)
     {
         const int tamanoPagina = 100;
@@ -39,6 +46,7 @@ public sealed class ApiGestion(SesionService sesion)
                     HttpStatusCode.Unauthorized => "Tu sesión venció. Volvé a iniciar sesión.",
                     HttpStatusCode.Forbidden => recurso switch
                     {
+                        "contrasena" => "La contraseña actual no es correcta.",
                         "veterinarios" => "Tu cuenta no tiene permiso para gestionar veterinarios.",
                         "vetos" => "Tu cuenta no tiene permiso para gestionar vetos.",
                         "auditoria" => "Tu cuenta no tiene permiso para consultar auditorías.",
