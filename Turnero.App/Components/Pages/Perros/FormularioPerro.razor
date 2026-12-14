@@ -71,6 +71,8 @@
                     {
                         <img src="@imagenActual" alt="Foto actual de la mascota" class="img-thumbnail d-block mb-2"
                              style="max-height: 12rem; object-fit: contain;" />
+                        <button type="button" class="btn btn-danger rounded-pill mb-2"
+                                disabled="@(guardando || leyendoImagen)" @onclick="PedirQuitarFotoAsync">Quitar foto</button>
                     }
                     <InputFile @key="versionSelector" id="perro-imagen" class="form-control"
                                accept="image/jpeg,image/png,image/webp" aria-describedby="ayuda-imagen-perro"
@@ -108,6 +110,9 @@
     </div>
 </section>
 
+<DialogoBaja @ref="dialogoFoto" Titulo="¿Quitar foto?" Introduccion="Se quitará la foto de"
+             TextoConfirmar="Sí, quitar foto" TextoOcupado="Quitando…" Ocupado="@guardando" Confirmar="QuitarFotoAsync" />
+
 @code {
     [Parameter] public int TutorId { get; set; }
     [Parameter] public int? Id { get; set; }
@@ -126,6 +131,7 @@
     private bool leyendoImagen;
     private int versionSelector;
     private bool guardando;
+    private DialogoBaja dialogoFoto = default!;
     private int versionCarga;
     private string RutaListado => $"veterinario/tutores/{TutorId}/perros";
 
@@ -228,6 +234,28 @@
         imagenSeleccionada = null;
         errorImagen = null;
         versionSelector++;
+    }
+
+    private Task PedirQuitarFotoAsync() => dialogoFoto.AbrirAsync(datos?.Nombre ?? "la mascota");
+
+    private async Task QuitarFotoAsync()
+    {
+        if (guardando || leyendoImagen || (Id ?? perroGuardadoId) is not int id) return;
+        guardando = true;
+        errorImagen = null;
+        try
+        {
+            await Api.EliminarImagenAsync(id, cancelacion.Token);
+            imagenActual = null;
+            DescartarImagen();
+        }
+        catch (GestionApiException ex) { error = ex.Message; }
+        catch (OperationCanceledException) when (cancelacion.IsCancellationRequested) { }
+        finally
+        {
+            guardando = false;
+            if (!cancelacion.IsCancellationRequested) await dialogoFoto.CerrarAsync();
+        }
     }
 
     private async Task GuardarAsync()

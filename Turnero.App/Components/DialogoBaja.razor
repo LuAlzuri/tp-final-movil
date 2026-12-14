@@ -1,7 +1,7 @@
 @using Microsoft.JSInterop
 @inject IJSRuntime Js
 
-<dialog @ref="dialogo" class="gestion-dialogo" aria-labelledby="@tituloId" aria-describedby="@avisoId">
+<dialog @ref="dialogo" class="gestion-dialogo" data-ocupado="@(Ocupado ? "true" : "false")" aria-labelledby="@tituloId" aria-describedby="@avisoId">
     <div class="gestion-aviso mx-auto" aria-hidden="true">!</div>
     <h2 id="@tituloId" class="h5 fw-bold">@Titulo</h2>
     <p id="@avisoId">@Introduccion <strong>@nombre</strong>. Esta acción es irreversible desde la app.</p>

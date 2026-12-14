@@ -146,6 +146,37 @@ var movimientoRecibido = JsonSerializer.Deserialize<MovimientoAuditoria>("""
     """, opcionesJson);
 Verificar(errorRecibido?.FechaArgentina == "17/11/2026 16:30:45" && movimientoRecibido?.FechaArgentina == errorRecibido.FechaArgentina,
     "Las respuestas JSON de errores y movimientos mantienen el contrato UTC y se presentan en Argentina");
+var cambio = new DatosCambioContrasena { ContrasenaActual = "actual-prueba", ContrasenaNueva = "nueva-prueba-123", RepetirContrasena = "nueva-prueba-123" };
+Verificar(Validator.TryValidateObject(cambio, new ValidationContext(cambio), [], true), "El formulario admite contraseñas válidas");
+cambio.RepetirContrasena = "otra-clave-123";
+Verificar(!Validator.TryValidateObject(cambio, new ValidationContext(cambio), [], true), "Se exige repetir la nueva contraseña");
+foreach (var longitud in new[] { 11, 12, 128, 129 })
+{
+    cambio.ContrasenaNueva = cambio.RepetirContrasena = new string('a', longitud);
+    Verificar(Validator.TryValidateObject(cambio, new ValidationContext(cambio), [], true) == (longitud is >= 12 and <= 128), "Se conservan los límites al cambiar contraseña");
+}
+transporte.Responder = async solicitud =>
+{
+    Verificar(solicitud.Method == HttpMethod.Post && solicitud.RequestUri!.AbsolutePath == "/api/autenticacion/cambiar-contrasena", "El cambio usa el endpoint de la propia cuenta");
+    Verificar(solicitud.Headers.Authorization?.Parameter == "sesion-prueba", "El cambio requiere el token vigente");
+    var cuerpo = await solicitud.Content!.ReadFromJsonAsync<JsonElement>();
+    Verificar(cuerpo.EnumerateObject().Count() == 2 && !cuerpo.TryGetProperty("usuarioId", out _), "No se envía una cuenta ajena ni la repetición");
+    return new(HttpStatusCode.NoContent);
+};
+await gestion.CambiarContrasenaAsync(cambio, default);
+transporte.Responder = _ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden));
+await ErrorAsync(() => gestion.CambiarContrasenaAsync(cambio, default), HttpStatusCode.Forbidden, "actual no es correcta");
+transporte.Responder = solicitud =>
+{
+    Verificar(solicitud.Method == HttpMethod.Delete && solicitud.RequestUri!.AbsolutePath == "/api/perros/9/imagen", "Quitar foto no elimina la mascota");
+    Verificar(solicitud.Headers.Authorization?.Parameter == "sesion-prueba", "Quitar foto envía la sesión vigente");
+    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent));
+};
+await new Turnero.App.Perros.PerrosApi(gestion, cliente).EliminarImagenAsync(9, default);
+cambio.Limpiar();
+Verificar(cambio.ContrasenaActual is null && cambio.ContrasenaNueva is null && cambio.RepetirContrasena is null, "Se limpian las contraseñas del formulario");
+await sesion.CerrarSesionAsync();
+Verificar(!(await sesion.GetAuthenticationStateAsync()).User.Identity!.IsAuthenticated, "El cierre posterior al cambio elimina la sesión local");
 Console.WriteLine($"Clientes y formularios verificados: {comprobaciones} comprobaciones.");
 
 public interface ISecureStorage

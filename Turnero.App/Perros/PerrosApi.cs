@@ -83,6 +83,11 @@ internal sealed class PerrosApi(ApiGestion api, HttpClient cliente)
         using var respuesta = await api.EnviarAsync(HttpMethod.Delete, $"{Ruta}/{id}", ct, recurso: "perros");
     }
 
+    public async Task EliminarImagenAsync(int id, CancellationToken ct)
+    {
+        using var respuesta = await api.EnviarAsync(HttpMethod.Delete, $"{Ruta}/{id}/imagen", ct, recurso: "perros");
+    }
+
     public async Task GuardarPatologiasAsync(int id, List<PatologiaPerro> originales,
         IReadOnlyList<PatologiaPerro> seleccionadas, CancellationToken ct)
     {

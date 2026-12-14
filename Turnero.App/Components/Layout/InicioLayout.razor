@@ -43,6 +43,9 @@
                                 </span>
                                 <p class="inicio-saludo fw-bold mb-0">¡Bienvenido, @(tutor.User.Identity?.Name)!</p>
                             </div>
+                            <a href="cuenta/cambiar-contrasena" class="btn inicio-menu-boton" aria-label="Cambiar contraseña" title="Cambiar contraseña">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></svg>
+                            </a>
                         }
                     </Authorized>
                     <NotAuthorized>
@@ -64,6 +67,9 @@
                     {
                         <li><a href="@seccion.Ruta" @onclick="CerrarMenu">@seccion.Titulo</a></li>
                     }
+                    <li>
+                        <a href="cuenta/cambiar-contrasena" @onclick="CerrarMenu">Cambiar contraseña</a>
+                    </li>
                     <li>
                         <button type="button" disabled="@cerrandoSesion" @onclick="CerrarSesionAsync">Cerrar sesión</button>
                     </li>
@@ -105,8 +111,9 @@
             .StartsWith("tutor/mascotas/", StringComparison.OrdinalIgnoreCase);
 
     private bool MostrarAtajos(ClaimsPrincipal usuario) =>
-        SeccionesInicio.AreaPara(usuario) is { } area && Navegacion.ToBaseRelativePath(Navegacion.Uri)
-            .StartsWith($"{area}/", StringComparison.OrdinalIgnoreCase);
+        Navegacion.ToBaseRelativePath(Navegacion.Uri).StartsWith("cuenta/", StringComparison.OrdinalIgnoreCase)
+        || (SeccionesInicio.AreaPara(usuario) is { } area && Navegacion.ToBaseRelativePath(Navegacion.Uri)
+            .StartsWith($"{area}/", StringComparison.OrdinalIgnoreCase));
 
     protected override void OnInitialized() => Navegacion.LocationChanged += AlCambiarUbicacion;
 
