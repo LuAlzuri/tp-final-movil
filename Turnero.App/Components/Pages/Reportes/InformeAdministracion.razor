@@ -6,6 +6,7 @@
 @using Microsoft.Maui.Storage
 @using Turnero.App.Reportes
 @inject ReportesApi Api
+@inject ArchivosInforme Archivos
 @implements IDisposable
 
 <section class="gestion-pantalla">
@@ -46,8 +47,19 @@
             {
                 <div class="gestion-tarjeta mt-3">
                     <p role="status">PDF generado para el período @periodoResultado.</p>
-                    <button type="button" class="btn gestion-principal rounded-pill fw-semibold"
-                            disabled="@ocupado" @onclick="CompartirAsync">Compartir PDF</button>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn gestion-principal rounded-pill fw-semibold"
+                                disabled="@ocupado" @onclick="PrevisualizarAsync">@(accionArchivo == AccionPdf.Previsualizar ? "Abriendo…" : "Previsualizar PDF")</button>
+                        <button type="button" class="btn gestion-principal rounded-pill fw-semibold"
+                                disabled="@ocupado" @onclick="DescargarAsync">@(accionArchivo == AccionPdf.Descargar ? "Guardando…" : "Descargar PDF")</button>
+                        <button type="button" class="btn gestion-neutro rounded-pill fw-semibold"
+                                disabled="@ocupado" @onclick="CompartirAsync">@(accionArchivo == AccionPdf.Compartir ? "Compartiendo…" : "Compartir PDF")</button>
+                    </div>
+                    <p class="small mt-2 mb-0">Previsualizá el archivo con el visor del teléfono o elegí dónde guardar una copia, por ejemplo en Descargas.</p>
+                    @if (avisoArchivo is not null)
+                    {
+                        <p class="alert alert-success mt-3 mb-0" role="status">@avisoArchivo</p>
+                    }
                 </div>
             }
             @if (datos is { } resultado)
@@ -108,6 +120,8 @@
     private string? archivo;
     private string? periodoResultado;
     private string? error;
+    private string? avisoArchivo;
+    private AccionPdf? accionArchivo;
     private bool ocupado;
     private int version;
 
@@ -118,6 +132,7 @@
         periodo = new();
         datos = null;
         archivo = error = periodoResultado = null;
+        avisoArchivo = null;
     }
 
     private async Task EjecutarAsync()
@@ -129,6 +144,7 @@
         var ct = cancelacion.Token;
         ocupado = true;
         error = archivo = periodoResultado = null;
+        avisoArchivo = null;
         datos = null;
         try
         {
@@ -169,28 +185,67 @@
         }
     }
 
-    private async Task CompartirAsync()
+    private enum AccionPdf { Previsualizar, Descargar, Compartir }
+
+    private Task PrevisualizarAsync() => ProcesarArchivoAsync(AccionPdf.Previsualizar);
+    private Task DescargarAsync() => ProcesarArchivoAsync(AccionPdf.Descargar);
+    private Task CompartirAsync() => ProcesarArchivoAsync(AccionPdf.Compartir);
+
+    private async Task ProcesarArchivoAsync(AccionPdf accion)
     {
         if (ocupado || archivo is not { } ruta || informe is not { } actual)
             return;
 
-        error = null;
+        var solicitud = version;
+        var ct = cancelacion.Token;
+        error = avisoArchivo = null;
         ocupado = true;
+        accionArchivo = accion;
         try
         {
-            await Share.Default.RequestAsync(new ShareFileRequest
+            if (!File.Exists(ruta))
+                throw new FileNotFoundException();
+
+            if (accion == AccionPdf.Previsualizar)
             {
-                Title = actual.Titulo,
-                File = new ShareFile(ruta, "application/pdf")
-            });
+                if (!await Archivos.PrevisualizarAsync(ruta, actual.Titulo) && solicitud == version)
+                    error = "No se encontró un visor para abrir el PDF. Podés descargarlo o compartirlo.";
+            }
+            else if (accion == AccionPdf.Descargar)
+            {
+                var guardado = await Archivos.DescargarAsync(ruta, ct);
+                if (guardado && solicitud == version && !ct.IsCancellationRequested)
+                    avisoArchivo = "El PDF se guardó en la ubicación que elegiste.";
+            }
+            else
+            {
+                await Share.Default.RequestAsync(new ShareFileRequest
+                {
+                    Title = actual.Titulo,
+                    File = new ShareFile(ruta, "application/pdf")
+                });
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (FileNotFoundException)
+        {
+            if (solicitud == version)
+                error = "El archivo temporal ya no está disponible. Volvé a generar el PDF.";
         }
         catch (Exception)
         {
-            error = "No se pudo compartir el PDF desde este dispositivo.";
+            if (solicitud == version)
+                error = accion switch
+                {
+                    AccionPdf.Previsualizar => "No se pudo abrir el visor de PDF. Podés descargar el archivo o compartirlo.",
+                    AccionPdf.Descargar => "No se pudo descargar el PDF. Elegí otra ubicación o volvé a intentar.",
+                    _ => "No se pudo compartir el PDF desde este dispositivo."
+                };
         }
         finally
         {
             ocupado = false;
+            accionArchivo = null;
         }
     }
 
