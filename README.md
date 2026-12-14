@@ -66,6 +66,8 @@ flowchart LR
 
 La app ejecuta sus componentes Razor dentro de una vista web nativa. Sus clientes por módulo utilizan `HttpClient`; `SesionService` administra el estado de autenticación y guarda el token y su vencimiento en el almacenamiento seguro del dispositivo. Al restaurar una sesión, consulta el perfil en la API.
 
+La pantalla nativa de arranque y el ícono de instalación usan la patita de VeteApp del login, con fondo turquesa `#9BE1E3` y los acentos oscuros y rosados de la app. Los recursos están en `Turnero.App/Resources/Splash` y `Resources/AppIcon`; el tamaño y fondo se configuran con `MauiSplashScreen` y `MauiIcon` en el proyecto. El logo conserva margen para los recortes de Android. Los cambios se incorporan al compilar e instalar la app; no dependen de la API ni requieren migraciones.
+
 En el backend, los controladores exponen los recursos y aplican permisos por rol. Los servicios concentran procesos como las transiciones de turnos, los vetos, las bajas, las imágenes y los informes. Los DTO definen los datos intercambiados y `AppDbContext` aplica las configuraciones del modelo relacional.
 
 El modelo contiene **20 entidades**. Separa las cuentas de usuario de los perfiles de tutor y veterinario; vincula cada perro con su tutor, sus patologías y su imagen; y relaciona los turnos con los cupos, servicios y tratamientos. Las migraciones definen el esquema y la carga inicial de catálogos. Las relaciones restringen los borrados en cascada para proteger la información vinculada.
