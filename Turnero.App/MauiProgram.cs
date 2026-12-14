@@ -41,6 +41,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<PerrosApi>();
         builder.Services.AddSingleton<CuposApi>();
         builder.Services.AddSingleton<ReportesApi>();
+        builder.Services.AddSingleton<ArchivosInforme>();
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
