@@ -11,6 +11,7 @@
     <Compile Include="../../Turnero.App/Auditoria/*.cs" Link="Auditoria/%(Filename)%(Extension)" />
     <Compile Include="../../Turnero.App/Vetos/VetosApi.cs" Link="VetosApi.cs" />
     <Compile Include="../../Turnero.App/Perros/PerrosApi.cs" Link="PerrosApi.cs" />
+    <Compile Include="../../Turnero.App/Reportes/ReportesApi.cs" Link="ReportesApi.cs" />
     <Compile Include="../../Turnero.App/Turnos/TurnosApi.cs" Link="TurnosApi.cs" />
     <Compile Include="../../Turnero.App/Tutores/Tutor.cs" Link="Tutor.cs" />
     <Compile Include="../../Turnero.App/Tutores/TutoresApi.cs" Link="TutoresApi.cs" />

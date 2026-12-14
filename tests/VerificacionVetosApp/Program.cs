@@ -8,6 +8,7 @@ using Turnero.App.Vetos;
 using Turnero.App.Tutores;
 using Turnero.App.Veterinarios;
 using Turnero.App.Auditoria;
+using Turnero.App.Reportes;
 
 var comprobaciones = 0;
 void Verificar(bool condicion, string detalle)
@@ -175,6 +176,36 @@ transporte.Responder = solicitud =>
 await new Turnero.App.Perros.PerrosApi(gestion, cliente).EliminarImagenAsync(9, default);
 cambio.Limpiar();
 Verificar(cambio.ContrasenaActual is null && cambio.ContrasenaNueva is null && cambio.RepetirContrasena is null, "Se limpian las contraseñas del formulario");
+var reportes = new ReportesApi(gestion);
+foreach (var tipo in new[] { "servicios-completos", "servicios-incompletos" })
+{
+    transporte.Responder = solicitud =>
+    {
+        Verificar(solicitud.Method == HttpMethod.Get && solicitud.RequestUri!.PathAndQuery ==
+            $"/api/reportes/{tipo}/datos?desde=2026-03-10&hasta=2026-03-10", "Los informes detallados conservan ruta y período");
+        Verificar(solicitud.Headers.Authorization?.Parameter == "sesion-prueba", "El detalle de informes usa la sesión autenticada");
+        return Task.FromResult(Transporte.Json(HttpStatusCode.OK, new
+        {
+            total = 1,
+            turnos = new[] { new { turnoId = 21, fechaCupo = "2026-03-08", fechaFinalizacion = "2026-03-10",
+                perroId = 9, perroNombre = "Mora", tutorId = 2, tutorNombre = "Selena Mendia",
+                veterinarioId = (int?)null, veterinarioNombre = (string?)null,
+                servicios = new[] { new { servicioId = 1, descripcion = "Baño", completado = true },
+                    new { servicioId = 3, descripcion = "Corte", completado = tipo == "servicios-completos" } } } }
+        }));
+    };
+    var datosInforme = await reportes.ConsultarAsync(DefinicionInforme.Todas.Single(i => i.Tipo == tipo),
+        new DateOnly(2026, 3, 10), new DateOnly(2026, 3, 10), default);
+    var atencion = datosInforme.Turnos!.Single();
+    Verificar(datosInforme.Total == 1 && atencion.PerroNombre == "Mora" && atencion.TutorNombre == "Selena Mendia"
+        && atencion.FechaCupo == new DateOnly(2026, 3, 8) && atencion.FechaFinalizacion == new DateOnly(2026, 3, 10),
+        "El cliente conserva paciente, tutor y ambas fechas");
+    Verificar(atencion.Servicios.Count == 2 && atencion.Servicios[0].Completado
+        && atencion.Servicios[1].Completado == (tipo == "servicios-completos") && atencion.VeterinarioId is null,
+        "El cliente distingue resultados por servicio y no inventa un veterinario faltante");
+}
+var contratoAnterior = JsonSerializer.Deserialize<DatosInforme>("{\"total\":3}", opcionesJson);
+Verificar(contratoAnterior is { Total: 3, Turnos: null }, "Un servidor anterior conserva el total y permite detectar que falta el nuevo detalle");
 await sesion.CerrarSesionAsync();
 Verificar(!(await sesion.GetAuthenticationStateAsync()).User.Identity!.IsAuthenticated, "El cierre posterior al cambio elimina la sesión local");
 Console.WriteLine($"Clientes y formularios verificados: {comprobaciones} comprobaciones.");

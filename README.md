@@ -105,6 +105,14 @@ La API entrega los datos en JSON para las grillas de la app y genera PDF para tr
 
 Las grillas consumen `/api/reportes/{tipo}/datos`; el PDF se obtiene desde `/api/reportes/{tipo}`. Ambos formatos están restringidos al administrador.
 
+Los informes de servicios completos e incompletos incluyen `turnos`: número de turno, fecha reservada, fecha de finalización en Argentina, mascota, tutor, veterinario y todos los servicios solicitados con su resultado **Realizado / Sin realizar**. La grilla permite desplazamiento horizontal en pantallas angostas y el PDF incluye una ficha por atención. El período se sigue filtrando por finalización; la fecha reservada se muestra aparte y el total cuenta turnos, sin duplicarlos por servicio.
+
+El veterinario de la atención se obtiene del autor de la auditoría **Completar**, no del veterinario que aprobó el turno. Se conservan las referencias de profesionales dados de baja. Si un registro histórico no tiene esa auditoría, se devuelve el responsable nulo y se muestra **Veterinario no identificado**; no se deduce su identidad. Los nombres y descripciones corresponden a los registros actuales vinculados, no a una copia histórica de sus textos.
+
+Este detalle requiere publicar la API actualizada y actualizar la app; **no requiere migraciones ni cambios de esquema**. La respuesta agrega datos y conserva los campos anteriores. Una app nueva contra una API anterior conserva el total y avisa que el detalle no está disponible en esa versión del servidor.
+
+Verificación de esta ampliación: 398 comprobaciones de API con SQLite, 78 de clientes/formularios y 27 con SQL Server LocalDB y Kestrel. Incluyen distinción entre aprobador y autor de la atención, profesional dado de baja, ausencia de auditoría, fechas del período argentino y resultados de cada servicio. Los PDF generados se revisaron visualmente y las grillas se comprobaron con componentes reales y datos simulados en 320, 390 y 844 píxeles. Android compila; falta recorrer esta ampliación en un dispositivo contra la API publicada.
+
 ## Estructura del repositorio
 
 ```text

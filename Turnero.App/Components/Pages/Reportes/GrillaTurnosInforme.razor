@@ -1,0 +1,54 @@
+@using Turnero.App.Reportes
+
+@if (Turnos.Count == 0)
+{
+    <p class="small mb-0" role="status">No hubo atenciones de este tipo en el período.</p>
+}
+else
+{
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Detalle de turnos y servicios realizados">
+        <table class="table table-bordered align-middle mb-0" style="min-width: 32rem;">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Turno y fechas</th>
+                    <th scope="col">Paciente y tutor</th>
+                    <th scope="col">Veterinario y servicios</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var turno in Turnos)
+                {
+                    <tr @key="turno.TurnoId">
+                        <th scope="row">
+                            <span class="d-block">Turno #@turno.TurnoId</span>
+                            <span class="small fw-normal d-block mt-1">Fecha del turno: @(turno.FechaCupo?.ToString("dd/MM/yyyy") ?? "No registrada")</span>
+                            <span class="small fw-normal d-block mt-1">Finalizado: @turno.FechaFinalizacion.ToString("dd/MM/yyyy")</span>
+                        </th>
+                        <td class="text-break">
+                            <strong class="d-block">@turno.PerroNombre</strong>
+                            <span class="small d-block mt-1">Tutor: @turno.TutorNombre</span>
+                        </td>
+                        <td class="text-break">
+                            <p class="small mb-2"><strong>Veterinario:</strong> @(turno.VeterinarioNombre ?? "Veterinario no identificado")</p>
+                            <ul class="list-unstyled d-grid gap-2 mb-0">
+                                @foreach (var servicio in turno.Servicios)
+                                {
+                                    <li class="border-top pt-2" @key="servicio.ServicioId">
+                                        <span class="d-block">@servicio.Descripcion</span>
+                                        <span class="badge rounded-pill mt-1 @(servicio.Completado ? "text-bg-success" : "text-bg-danger")">
+                                            @(servicio.Completado ? "Realizado" : "Sin realizar")
+                                        </span>
+                                    </li>
+                                }
+                            </ul>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TurnoAtendidoInforme> Turnos { get; set; } = [];
+}

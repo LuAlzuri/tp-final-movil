@@ -36,6 +36,7 @@ internal static partial class VerificacionAutenticacion
             await db.Database.MigrateAsync();
             Verificar(!(await db.Database.GetPendingMigrationsAsync()).Any(), "La cadena completa debe aplicarse a SQL Server");
             await VerificarConcurrenciaAsync(db, conexion.ConnectionString);
+            await VerificarDetalleReportesSqlAsync(db);
             var normal = await db.Turnos.AsNoTracking().FirstAsync();
             var legado = new Turno { PerroId = normal.PerroId };
             db.Turnos.Add(legado);

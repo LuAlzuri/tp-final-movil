@@ -58,16 +58,26 @@ public sealed class ReportesService(AppDbContext db)
 
         return Generar("Turnos con servicio completo", periodo,
             "Se cuentan turnos finalizados en el período con al menos un servicio registrado y todos sus servicios realizados.",
-            contenido => contenido.Item().Element(c => Total(c, "Turnos con todos los servicios realizados", datos.Total)));
+            contenido =>
+            {
+                contenido.Item().Element(c => Total(c, "Turnos con todos los servicios realizados", datos.Total));
+                contenido.Item().Element(c => DetalleAtenciones(c, datos.Turnos));
+            });
     }
 
     public Task<ServiciosCompletosDatos> ConsultarServiciosCompletosAsync(PeriodoReporteSolicitud solicitud, CancellationToken ct) =>
         ConsultarServiciosCompletosAsync(Periodo.Crear(solicitud), ct);
 
-    private async Task<ServiciosCompletosDatos> ConsultarServiciosCompletosAsync(Periodo periodo, CancellationToken ct) =>
-        new(await TurnosCompletados(periodo).CountAsync(t =>
+    private async Task<ServiciosCompletosDatos> ConsultarServiciosCompletosAsync(Periodo periodo, CancellationToken ct)
+    {
+        var consulta = TurnosCompletados(periodo).Where(t =>
             db.ServiciosPorTurno.Any(s => s.TurnoId == t.Id)
-            && !db.ServiciosPorTurno.Any(s => s.TurnoId == t.Id && !s.Completado), ct));
+            && !db.ServiciosPorTurno.Any(s => s.TurnoId == t.Id && !s.Completado));
+        await using var transaccion = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var turnos = await ConsultarDetalleAsync(consulta, ct);
+        await transaccion.CommitAsync(ct);
+        return new(turnos.Count, turnos);
+    }
 
     public async Task<byte[]> ServiciosIncompletosAsync(PeriodoReporteSolicitud solicitud, CancellationToken ct)
     {
@@ -78,6 +88,7 @@ public sealed class ReportesService(AppDbContext db)
             "Se incluyen turnos finalizados en el período con al menos un servicio sin realizar.", contenido =>
             {
                 contenido.Item().Element(c => Total(c, "Turnos con servicios incompletos", datos.Total));
+                contenido.Item().Element(c => DetalleAtenciones(c, datos.Turnos));
                 contenido.Item().EnsureSpace(85).Column(seccion =>
                 {
                     seccion.Spacing(6);
@@ -107,7 +118,7 @@ public sealed class ReportesService(AppDbContext db)
             .Where(t => db.ServiciosPorTurno.Any(s => s.TurnoId == t.Id && !s.Completado));
 
         await using var transaccion = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-        var cantidad = await turnos.CountAsync(ct);
+        var detalle = await ConsultarDetalleAsync(turnos, ct);
         var patologias = await (
             from turno in turnos
             join relacion in db.PerrosPatologias on turno.PerroId equals relacion.PerroId
@@ -120,9 +131,75 @@ public sealed class ReportesService(AppDbContext db)
             .Select(t => new { t.Id, t.FechaEstado, t.Observaciones }).ToListAsync(ct);
         await transaccion.CommitAsync(ct);
 
-        return new(cantidad, patologias, observaciones.Select(t =>
-            new ObservacionReporte(t.Id, FechaArgentina.DesdeUtc(t.FechaEstado), t.Observaciones!)).ToArray());
+        return new(detalle.Count, patologias, observaciones.Select(t =>
+            new ObservacionReporte(t.Id, FechaArgentina.DesdeUtc(t.FechaEstado), t.Observaciones!)).ToArray(), detalle);
     }
+
+    private async Task<IReadOnlyList<TurnoAtendidoReporte>> ConsultarDetalleAsync(IQueryable<Turno> turnos, CancellationToken ct)
+    {
+        var filas = await turnos.OrderBy(t => t.FechaEstado).ThenBy(t => t.Id)
+            .Select(t => new
+            {
+                t.Id, t.FechaEstado, t.PerroId, PerroNombre = t.Perro.Nombre, t.Perro.TutorId,
+                TutorNombre = t.Perro.Tutor.Usuario.Nombre + " " + t.Perro.Tutor.Usuario.Apellido,
+                FechaCupo = db.CuposTurnos.Where(r => r.TurnoId == t.Id)
+                    .Select(r => (DateOnly?)r.CupoDiario.FechaCupo).SingleOrDefault(),
+                Servicios = db.ServiciosPorTurno.Where(s => s.TurnoId == t.Id).OrderBy(s => s.ServicioId)
+                    .Select(s => new ServicioAtencionReporte(s.ServicioId, s.Servicio.Descripcion, s.Completado)).ToList()
+            }).AsSplitQuery().ToListAsync(ct);
+        if (filas.Count == 0)
+            return [];
+
+        // El veterinario del turno puede ser quien aprobó. El autor de Completar identifica
+        // quién registró la atención, incluso si intervino otro veterinario en la aprobación.
+        var ids = filas.Select(t => t.Id.ToString(CultureInfo.InvariantCulture)).ToArray();
+        var autores = await (
+            from accion in db.AuditoriaAcciones.AsNoTracking()
+            join veterinario in db.Veterinarios on accion.UsuarioId equals (int?)veterinario.UserId
+            where accion.Entidad == nameof(Turno) && accion.Accion == "Completar"
+                && accion.EntidadId != null && ids.Contains(accion.EntidadId)
+            orderby accion.Id descending
+            select new { accion.EntidadId, VeterinarioId = veterinario.Id,
+                Nombre = veterinario.Usuario.Nombre + " " + veterinario.Usuario.Apellido }).ToListAsync(ct);
+        var responsables = autores.GroupBy(a => a.EntidadId!).ToDictionary(g => g.Key, g => g.First());
+
+        return filas.Select(t =>
+        {
+            responsables.TryGetValue(t.Id.ToString(CultureInfo.InvariantCulture), out var autor);
+            return new TurnoAtendidoReporte(t.Id, t.FechaCupo, FechaArgentina.DesdeUtc(t.FechaEstado),
+                t.PerroId, t.PerroNombre, t.TutorId, t.TutorNombre.Trim(),
+                autor?.VeterinarioId, autor?.Nombre.Trim(), t.Servicios);
+        }).ToArray();
+    }
+
+    private static void DetalleAtenciones(IContainer contenedor, IReadOnlyList<TurnoAtendidoReporte> turnos) =>
+        contenedor.Column(seccion =>
+        {
+            seccion.Spacing(8);
+            seccion.Item().Text("Detalle de las atenciones").FontSize(14).SemiBold().FontColor(Azul);
+            seccion.Item().Text("Período según fecha de finalización en Argentina. El veterinario corresponde al autor del registro de atención.")
+                .FontSize(9).FontColor(Secundario);
+            if (turnos.Count == 0)
+            {
+                seccion.Item().Background(Fondo).Padding(10).Text("No hubo atenciones de este tipo en el período.");
+                return;
+            }
+            foreach (var turno in turnos)
+            {
+                seccion.Item().EnsureSpace(145).Border(1).BorderColor(Borde).Padding(10).Column(ficha =>
+                {
+                    ficha.Spacing(4);
+                    ficha.Item().Text($"Turno #{turno.TurnoId} · Finalizado: {Fecha(turno.FechaFinalizacion)}")
+                        .SemiBold().FontColor(Azul);
+                    ficha.Item().Text($"Fecha del turno: {(turno.FechaCupo is { } fecha ? Fecha(fecha) : "No registrada")}");
+                    ficha.Item().Text($"Paciente: {turno.PerroNombre} · Tutor: {turno.TutorNombre}");
+                    ficha.Item().Text($"Veterinario: {turno.VeterinarioNombre ?? "Veterinario no identificado"}");
+                    ficha.Item().Element(c => Tabla(c, "Servicio solicitado", "Resultado",
+                        turno.Servicios.Select(s => (s.Descripcion, s.Completado ? "Realizado" : "Sin realizar")),
+                        "Sin servicios registrados."));
+                });
+            }
+        });
 
     private IQueryable<Turno> TurnosCompletados(Periodo periodo) =>
         db.Turnos.AsNoTracking().Where(t => t.EstadoId == Estado.Completado
