@@ -4,7 +4,7 @@
 <dialog @ref="dialogo" class="gestion-dialogo" data-ocupado="@(Ocupado ? "true" : "false")" aria-labelledby="@tituloId" aria-describedby="@avisoId">
     <div class="gestion-aviso mx-auto" aria-hidden="true">!</div>
     <h2 id="@tituloId" class="h5 fw-bold">@Titulo</h2>
-    <p id="@avisoId">@Introduccion <strong>@nombre</strong>. Esta acción es irreversible desde la app.</p>
+    <p id="@avisoId">@Introduccion <strong>@nombre</strong>. @Aviso</p>
     <div class="d-flex justify-content-center flex-wrap gap-2">
         <button type="button" class="btn gestion-neutro rounded-pill" autofocus
                 disabled="@Ocupado" @onclick="CerrarAsync">Cancelar</button>
@@ -16,6 +16,7 @@
 @code {
     [Parameter, EditorRequired] public string Titulo { get; set; } = string.Empty;
     [Parameter] public string Introduccion { get; set; } = "Se eliminará";
+    [Parameter] public string Aviso { get; set; } = "Esta acción es irreversible desde la app.";
     [Parameter] public string TextoConfirmar { get; set; } = "Sí, eliminar";
     [Parameter] public string TextoOcupado { get; set; } = "Eliminando…";
     [Parameter] public bool Ocupado { get; set; }
