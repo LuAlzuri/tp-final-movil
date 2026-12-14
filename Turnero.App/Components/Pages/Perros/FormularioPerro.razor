@@ -67,12 +67,20 @@
                 <PatologiasFormularioPerro Patologias="@patologias" Deshabilitado="@guardando" />
                 <div class="gestion-formulario-acciones">
                     <label class="form-label fw-semibold" for="perro-imagen">Foto de la mascota (opcional)</label>
-                    @if (imagenActual is not null)
+                    @if (imagenActual is not null && !eliminarFotoAlGuardar)
                     {
                         <img src="@imagenActual" alt="Foto actual de la mascota" class="img-thumbnail d-block mb-2"
                              style="max-height: 12rem; object-fit: contain;" />
                         <button type="button" class="btn btn-danger rounded-pill mb-2"
                                 disabled="@(guardando || leyendoImagen)" @onclick="PedirQuitarFotoAsync">Quitar foto</button>
+                    }
+                    @if (eliminarFotoAlGuardar)
+                    {
+                        <div class="alert alert-warning" role="status">
+                            <p class="mb-2">La foto se quitará cuando guardes los cambios.</p>
+                            <button type="button" class="btn gestion-neutro rounded-pill"
+                                    disabled="@(guardando || leyendoImagen)" @onclick="() => eliminarFotoAlGuardar = false">Deshacer</button>
+                        </div>
                     }
                     <InputFile @key="versionSelector" id="perro-imagen" class="form-control"
                                accept="image/jpeg,image/png,image/webp" aria-describedby="ayuda-imagen-perro"
@@ -111,7 +119,8 @@
 </section>
 
 <DialogoBaja @ref="dialogoFoto" Titulo="¿Quitar foto?" Introduccion="Se quitará la foto de"
-             TextoConfirmar="Sí, quitar foto" TextoOcupado="Quitando…" Ocupado="@guardando" Confirmar="QuitarFotoAsync" />
+             Aviso="Se aplicará al guardar los cambios. Si cancelás la edición, conservarás la foto original."
+             TextoConfirmar="Sí, quitar al guardar" Ocupado="@guardando" Confirmar="QuitarFotoAsync" />
 
 @code {
     [Parameter] public int TutorId { get; set; }
@@ -126,6 +135,7 @@
     private string? error;
     private string? errorImagen;
     private string? imagenActual;
+    private bool eliminarFotoAlGuardar;
     private (byte[] Contenido, string Nombre, string Tipo)? imagenSeleccionada;
     private int? perroGuardadoId;
     private bool leyendoImagen;
@@ -144,6 +154,7 @@
         datos = null;
         error = null;
         imagenActual = null;
+        eliminarFotoAlGuardar = false;
         perroGuardadoId = null;
         leyendoImagen = false;
         DescartarImagen();
@@ -214,7 +225,10 @@
             using var contenido = new MemoryStream((int)archivo.Size);
             await origen.CopyToAsync(contenido, ct);
             if (version == versionCarga)
+            {
                 imagenSeleccionada = (contenido.ToArray(), archivo.Name, tipo);
+                eliminarFotoAlGuardar = false;
+            }
         }
         catch (Exception ex) when (ex is IOException or JSException)
         {
@@ -240,22 +254,10 @@
 
     private async Task QuitarFotoAsync()
     {
-        if (guardando || leyendoImagen || (Id ?? perroGuardadoId) is not int id) return;
-        guardando = true;
-        errorImagen = null;
-        try
-        {
-            await Api.EliminarImagenAsync(id, cancelacion.Token);
-            imagenActual = null;
-            DescartarImagen();
-        }
-        catch (GestionApiException ex) { error = ex.Message; }
-        catch (OperationCanceledException) when (cancelacion.IsCancellationRequested) { }
-        finally
-        {
-            guardando = false;
-            if (!cancelacion.IsCancellationRequested) await dialogoFoto.CerrarAsync();
-        }
+        if (guardando || leyendoImagen || imagenActual is null) return;
+        eliminarFotoAlGuardar = true;
+        DescartarImagen();
+        await dialogoFoto.CerrarAsync();
     }
 
     private async Task GuardarAsync()
@@ -280,9 +282,28 @@
             if (version != versionCarga || ct.IsCancellationRequested)
                 return;
 
-            pendiente = "subir la foto";
             if (imagenSeleccionada is { } imagen)
+            {
+                pendiente = "subir la foto";
                 await Api.SubirImagenAsync(id, imagen.Contenido, imagen.Nombre, imagen.Tipo, ct);
+            }
+            else if (eliminarFotoAlGuardar)
+            {
+                pendiente = "quitar la foto";
+                try
+                {
+                    await Api.EliminarImagenAsync(id, ct);
+                }
+                catch (GestionApiException ex) when (ex.Estado == System.Net.HttpStatusCode.NotFound)
+                {
+                    // Un intento anterior pudo confirmarse aunque se perdiera la respuesta.
+                    // Solo darlo por eliminado si la mascota sigue existiendo y ya no tiene foto.
+                    if ((await Api.ObtenerAsync(id, ct)).ImagenUrl is not null) throw;
+                }
+                if (version != versionCarga || ct.IsCancellationRequested) return;
+                eliminarFotoAlGuardar = false;
+                imagenActual = null;
+            }
 
             if (version == versionCarga && !ct.IsCancellationRequested)
                 await VolverAsync();

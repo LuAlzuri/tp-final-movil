@@ -236,7 +236,7 @@ Las fotos se guardan en `turnero_peluqueria/wwwroot/uploads`. Al desplegar, esa 
 | Tutor | Consultar el estado y el historial de sus turnos. | Estados de turnos y Consultar historial | Realizado |
 | Veterinario | Gestionar tutores y teléfonos. | Listado de tutores → Detalle | Realizado |
 | Veterinario | Gestionar perros y agregar o reemplazar sus fotos. | Detalle del tutor → Sus perros → Gestionar | Realizado |
-| Veterinario | Quitar la foto de un perro. | Editar perro → Quitar foto → Confirmar | Realizado |
+| Veterinario | Quitar la foto de un perro. | Editar perro → Quitar foto → Confirmar → Guardar; permite Deshacer | Realizado |
 | Veterinario | Consultar la ficha del perro y sus patologías. | Detalle del perro | Realizado |
 | Veterinario | Asignar, editar y quitar patologías de un perro. | Agregar o editar perro → Patologías | Realizado |
 | Veterinario | Gestionar cupos diarios y consultar los turnos aprobados de cada fecha. | Cupos | Realizado |
@@ -302,4 +302,4 @@ En la app, el diálogo de vetos controla el cierre por Escape mediante el evento
 
 Estas acciones reutilizan los endpoints existentes y no requieren migraciones ni cambios en la API. Cada usuario cambia únicamente su propia contraseña con la actual y una nueva de al menos 12 caracteres, manteniendo el límite de 128 y la confirmación en el cliente. El veterinario define la contraseña inicial del tutor al crearlo; no existe un restablecimiento de contraseñas ajenas. La API invalida los tokens anteriores tras el cambio y la app cierra su sesión local.
 
-Quitar foto requiere rol veterinario y confirmación. El borrado se aplica inmediatamente, conserva la mascota y descarta la selección local de reemplazo tras el éxito; para volver a tener una foto se debe subir otra. Ante un error se conserva la vista y se permite reintentar. Queda pendiente verificar ambas pantallas en un dispositivo Android contra la API publicada.
+Quitar foto requiere rol veterinario y confirmación, pero **se aplica recién al pulsar Guardar**. Hasta entonces muestra un aviso y permite Deshacer; cancelar la edición conserva la foto original. Seleccionar una imagen nueva anula la eliminación pendiente y prepara un reemplazo. El guardado envía primero los datos de la mascota y las patologías y después el cambio de foto; son operaciones separadas. Si falla la eliminación, informa que los datos se guardaron y permite reintentar, sin presentar el conjunto como una transacción única. Si un intento anterior ya quitó la foto pero se perdió la respuesta, solo acepta un 404 como eliminación cumplida después de consultar y confirmar que la mascota sigue existiendo y ya no tiene imagen. No requiere cambios en la API ni migraciones. Queda pendiente verificar ambas pantallas en un dispositivo Android contra la API publicada.
