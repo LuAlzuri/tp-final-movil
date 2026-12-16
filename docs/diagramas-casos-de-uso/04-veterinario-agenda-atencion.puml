@@ -1,0 +1,42 @@
+@startuml 04-veterinario-agenda-atencion
+!include _estilo.iuml
+left to right direction
+title Veterinario: agenda y atención
+
+actor "Veterinario" as V
+
+rectangle "VeteApp - Turnero de peluquería canina" {
+  usecase "Gestionar cupos diarios" as GC <<vet>>
+  usecase "Publicar cupo diario" as GC1 <<vet>>
+  usecase "Eliminar cupo diario" as GC2 <<vet>>
+  usecase "Modificar cupo diario" as GC3 <<vet>>
+  usecase "Consultar cupos\ny turnos aprobados" as GC4 <<vet>>
+
+  usecase "Gestionar solicitudes\nde turno" as GS <<vet>>
+  usecase "Consultar solicitudes" as GS1 <<vet>>
+  usecase "Aprobar turno" as GS2 <<vet>>
+  usecase "Rechazar turno" as GS3 <<vet>>
+  usecase "Cancelar turno" as GS4 <<vet>>
+
+  usecase "Completar atención" as CA <<vet>>
+  usecase "Registrar servicios\nrealizados" as CA1 <<vet>>
+  usecase "Registrar tratamientos" as CA2 <<vet>>
+}
+
+V -- GC
+V -- GS
+V -- CA
+
+GC <.. GC1 : <<extend>>
+GC <.. GC2 : <<extend>>
+GC <.. GC3 : <<extend>>
+GC <.. GC4 : <<extend>>
+
+GS <.. GS1 : <<extend>>
+GS <.. GS2 : <<extend>>\n[Pendiente]
+GS <.. GS3 : <<extend>>\n[Pendiente]
+GS <.. GS4 : <<extend>>\n[Aprobado]
+
+CA ..> CA1 : <<include>>
+CA <.. CA2 : <<extend>>
+@enduml

@@ -1,0 +1,40 @@
+@startuml 03-veterinario-tutores-perros
+!include _estilo.iuml
+left to right direction
+title Veterinario: tutores y perros
+
+actor "Veterinario" as V
+
+rectangle "VeteApp - Turnero de peluquería canina" {
+  usecase "Gestionar tutores" as GT <<vet>>
+  usecase "Dar de alta tutor" as GT1 <<vet>>
+  usecase "Dar de baja tutor" as GT2 <<vet>>
+  usecase "Modificar tutor" as GT3 <<vet>>
+  usecase "Consultar tutores" as GT4 <<vet>>
+  usecase "Gestionar teléfonos\ndel tutor" as GT5 <<vet>>
+
+  usecase "Gestionar perros" as GP <<vet>>
+  usecase "Dar de alta perro" as GP1 <<vet>>
+  usecase "Dar de baja perro" as GP2 <<vet>>
+  usecase "Modificar perro" as GP3 <<vet>>
+  usecase "Consultar ficha\ndel perro" as GP4 <<vet>>
+  usecase "Gestionar foto\ndel perro" as GP5 <<vet>>
+  usecase "Gestionar patologías\ndel perro" as GP6 <<vet>>
+}
+
+V -- GT
+V -- GP
+
+GT <.. GT1 : <<extend>>
+GT <.. GT2 : <<extend>>
+GT <.. GT3 : <<extend>>
+GT <.. GT4 : <<extend>>
+GT <.. GT5 : <<extend>>
+
+GP <.. GP1 : <<extend>>
+GP <.. GP2 : <<extend>>
+GP <.. GP3 : <<extend>>
+GP <.. GP4 : <<extend>>
+GP <.. GP5 : <<extend>>
+GP <.. GP6 : <<extend>>
+@enduml

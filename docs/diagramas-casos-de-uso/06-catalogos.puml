@@ -1,0 +1,30 @@
+@startuml 06-catalogos
+!include _estilo.iuml
+left to right direction
+title Catálogos (veterinario y administrador)
+
+actor "Veterinario" as V
+actor "Administrador" as A
+
+rectangle "VeteApp - Turnero de peluquería canina" {
+  usecase "Gestionar catálogos" as GK <<comun>>
+  usecase "Dar de alta ítem" as GK1 <<comun>>
+  usecase "Dar de baja ítem" as GK2 <<comun>>
+  usecase "Modificar ítem" as GK3 <<comun>>
+  usecase "Consultar catálogo" as GK4 <<comun>>
+}
+
+V -- GK
+A -- GK
+
+GK <.. GK1 : <<extend>>
+GK <.. GK2 : <<extend>>
+GK <.. GK3 : <<extend>>
+GK <.. GK4 : <<extend>>
+
+note bottom of GK
+  Veterinario: servicios, tratamientos y patologías.
+  Administrador: además tamaños y grupos etarios;
+  en estados de turno solo puede modificar.
+end note
+@enduml
