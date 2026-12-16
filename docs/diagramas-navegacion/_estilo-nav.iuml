@@ -1,0 +1,42 @@
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam dpi 150
+skinparam nodesep 30
+skinparam ranksep 45
+skinparam ArrowColor #475569
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 12
+skinparam rectangle {
+  RoundCorner 14
+  BackgroundColor #ffffff
+  BorderColor #475569
+}
+skinparam rectangle<<inicio>> {
+  BackgroundColor #1e293b
+  FontColor #ffffff
+  BorderColor #1e293b
+}
+skinparam rectangle<<tutor>> {
+  BackgroundColor #e0ecfa
+  BorderColor #2f5f98
+}
+skinparam rectangle<<vet>> {
+  BackgroundColor #e2f3ec
+  BorderColor #2b6e55
+}
+skinparam rectangle<<admin>> {
+  BackgroundColor #efe7f7
+  BorderColor #6a4c93
+}
+skinparam rectangle<<dialogo>> {
+  BackgroundColor #fffbe6
+  BorderColor #b49a3c
+  BorderStyle dashed
+}
+skinparam legend {
+  BackgroundColor #f8fafc
+  BorderColor #94a3b8
+  FontSize 12
+}
+hide stereotype

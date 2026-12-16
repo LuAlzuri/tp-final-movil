@@ -1,0 +1,27 @@
+@startuml 01-navegacion-general
+!include _estilo-nav.iuml
+title Navegación general y acceso
+
+rectangle "Iniciar sesión" as L <<inicio>>
+rectangle "Inicio del tutor\n(sus mascotas)" as IT <<tutor>>
+rectangle "Inicio del veterinario\n(Turnos, Tutores, Cupos, Catálogos)" as IV <<vet>>
+rectangle "Inicio del administrador\n(Veterinarios, Catálogos,\nAuditoría, Informes)" as IA <<admin>>
+rectangle "Menú lateral\n(Inicio, secciones del rol,\nCambiar contraseña, Cerrar sesión)" as M
+rectangle "Cambiar contraseña" as CC
+
+L --> IT : rol Tutor
+L --> IV : rol Veterinario
+L --> IA : rol Administrador
+IV --> M
+IA --> M
+IT --> CC : botón candado
+M --> CC
+M ..> L : Cerrar sesión
+CC ..> L : contraseña cambiada:\nvolver a iniciar sesión
+
+legend right
+  Línea continua: navegación.
+  Línea punteada: vuelve a Iniciar sesión.
+  Ver un diagrama por rol para el detalle.
+endlegend
+@enduml

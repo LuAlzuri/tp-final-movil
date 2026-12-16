@@ -141,8 +141,13 @@ tp-final-movil/
 │   └── Exceptions/                 Manejo centralizado de errores
 ├── tests/
 │   ├── VerificacionModelo/         Modelo relacional y generación de SQL
-│   └── VerificacionAutenticacion/  Verificaciones funcionales de la API
-├── docs/                          Documentación del proyecto
+│   ├── VerificacionAutenticacion/  Verificaciones funcionales de la API
+│   ├── VerificacionVetosApp/       Clientes y formularios de la app con HTTP simulado
+│   └── VerificacionDialogosApp/    Diálogos de la interfaz (Node.js)
+├── docs/                           Documentación del proyecto
+│   ├── diagramas-casos-de-uso/     Casos de uso UML (PlantUML y PNG)
+│   ├── diagramas-flujo/            Estados y actividades (PlantUML y PNG)
+│   └── diagramas-navegacion/       Navegación de pantallas (PlantUML y PNG)
 ├── .config/dotnet-tools.json       Versión local de dotnet-ef
 ├── DER-turnero.svg                 Diagrama entidad-relación
 └── trabajo_final.sln               Solución de backend, app y verificadores
@@ -220,9 +225,26 @@ Las fotos se guardan en `turnero_peluqueria/wwwroot/uploads`. Al desplegar, esa 
 
 ## Documentación del proyecto
 
+- [Documentación del proyecto (Word)](docs/Alzuri_Documentacion_proyectoFinal_completado.docx): descripción, alcance, funcionalidad implementada, casos de uso, diagramas de flujo, modelo de datos y navegación.
 - [Diagrama entidad-relación](DER-turnero.svg).
-- [Documentación y diagramas de casos de uso](docs/Alzuri_Documentacion_proyectoFinal_completado.docx).
-- [Fuentes PlantUML de los diagramas de casos de uso](docs/diagramas-casos-de-uso/). Se regeneran con `java -jar plantuml.jar -tpng docs/diagramas-casos-de-uso/*.puml` (requiere Graphviz).
+- [Diagramas de casos de uso](docs/diagramas-casos-de-uso/): vista general, tutor, veterinario (tutores y perros; agenda y atención; vetos y reservas presenciales), catálogos y administrador. Cada ABMC se modela como un caso «Gestionar …» extendido por sus operaciones.
+- [Diagramas de flujo](docs/diagramas-flujo/): ciclo de vida del turno, solicitud, resolución y cierre de la atención, cancelación con veto automático y reserva presencial.
+- [Diagramas de navegación de pantallas](docs/diagramas-navegacion/): acceso general y un diagrama por rol.
+
+Los diagramas se escriben en PlantUML (`.puml`) junto a su imagen PNG. Para regenerarlos se necesita Java y Graphviz:
+
+```powershell
+Get-ChildItem docs/diagramas-*/*.puml | ForEach-Object { java -jar plantuml.jar -tpng $_.FullName }
+```
+
+### Navegación de la app
+
+| Rol | Pantallas principales |
+| --- | --- |
+| **Todos** | Iniciar sesión → Inicio del rol. Menú lateral con Inicio, secciones del rol, Cambiar contraseña y Cerrar sesión. |
+| **Tutor** | Inicio (sus mascotas) → Menú de la mascota → Solicitar turno (cupos → servicios → confirmar), Estados de turnos (cancelar) e Historial. |
+| **Veterinario** | Turnos (Gestionar solicitudes, Completar turno, Turnos presenciales), Listado de tutores (detalle, teléfonos, vetos, perros, reserva presencial), Cupos y Catálogos. |
+| **Administrador** | Gestionar veterinarios, Gestionar catálogos, Consultar auditoría (movimientos y errores) y Generar informes (grilla o PDF). |
 
 ## Hitos de la aplicación móvil
 

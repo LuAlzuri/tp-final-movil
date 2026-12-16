@@ -1,0 +1,37 @@
+@startuml 02-solicitar-turno
+!include _estilo-flujo.iuml
+title Solicitar turno (tutor)
+
+|Tutor|
+start
+:Elegir una de sus mascotas;
+:Abrir "Solicitar turno";
+:Elegir un día con cupos disponibles;
+:Elegir entre 1 y 10 servicios;
+:Confirmar la solicitud;
+|Sistema|
+if (¿El tutor tiene veto vigente?) then (sí)
+  :Rechazar: comunicarse\ncon el establecimiento;
+  stop
+endif
+if (¿La fecha es pasada?) then (sí)
+  :Rechazar solicitud;
+  stop
+endif
+if (¿El perro tendrá menos de 45 días\ny no tiene la vacunación completa?) then (sí)
+  :Rechazar solicitud;
+  stop
+endif
+if (¿El perro ya tiene un turno\nactivo ese día?) then (sí)
+  :Rechazar solicitud;
+  stop
+endif
+if (¿Quedan cupos ese día?) then (no)
+  :Rechazar solicitud;
+  stop
+endif
+:Registrar turno en estado Pendiente\ny el movimiento de auditoría;
+|Tutor|
+:Ver la solicitud en "Estados de turnos";
+stop
+@enduml

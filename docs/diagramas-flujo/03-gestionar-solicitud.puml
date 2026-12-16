@@ -1,0 +1,44 @@
+@startuml 03-gestionar-solicitud
+!include _estilo-flujo.iuml
+title Resolver una solicitud y completar la atención (veterinario)
+
+|Veterinario|
+start
+:Abrir Turnos > Gestionar solicitudes;
+:Elegir un turno pendiente\ny revisar la ficha del perro;
+if (¿Acepta el turno?) then (no)
+  :Rechazar turno;
+  |Sistema|
+  :Pasar a Rechazado;
+  stop
+else (sí)
+  |Veterinario|
+  :Indicar cupos a ocupar\ny observación del cupo;
+endif
+|Sistema|
+if (¿Hay cupos suficientes?) then (no)
+  :Informar falta de cupo;
+  stop
+else (sí)
+  :Pasar a Aprobado;
+endif
+|Veterinario|
+if (¿Hay que cancelarlo\nantes de la atención?) then (sí)
+  :Cancelar turno;
+  |Sistema|
+  :Pasar a Cancelado por veterinario;
+  stop
+else (no)
+  |Veterinario|
+  :El día del turno, abrir\nTurnos > Completar turno;
+  :Marcar los servicios realizados,\nagregar tratamientos (opcional)\ny escribir observaciones;
+endif
+|Sistema|
+if (¿La fecha del turno ya llegó?) then (no)
+  :Informar que aún\nno se puede completar;
+  stop
+else (sí)
+  :Pasar a Completado y reiniciar\nel conteo de cancelaciones;
+endif
+stop
+@enduml

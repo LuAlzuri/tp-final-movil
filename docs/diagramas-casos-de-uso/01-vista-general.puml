@@ -31,7 +31,7 @@ rectangle "VeteApp - Turnero de peluquería canina" {
 
   usecase "Gestionar veterinarios" as A1 <<admin>>
   usecase "Consultar auditoría" as A2 <<admin>>
-  usecase "Consultar informes\npor período" as A3 <<admin>>
+  usecase "Generar informes" as A3 <<admin>>
 }
 
 U -- CU01

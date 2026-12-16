@@ -1,0 +1,24 @@
+@startuml 02-navegacion-tutor
+!include _estilo-nav.iuml
+title Navegación del tutor
+
+rectangle "Inicio del tutor\n(sus mascotas)" as IT <<inicio>>
+rectangle "Menú de la mascota" as MM <<tutor>>
+rectangle "Solicitar turno:\ncupos disponibles" as ST <<tutor>>
+rectangle "Elegir servicios\n(1 a 10)" as SS <<tutor>>
+rectangle "Confirmar solicitud" as CS <<dialogo>>
+rectangle "Estados de turnos" as ET <<tutor>>
+rectangle "Confirmar cancelación" as CA <<dialogo>>
+rectangle "Historial de la mascota" as HI <<tutor>>
+rectangle "Cambiar contraseña" as CC
+
+IT --> MM : elegir mascota
+IT --> CC : candado
+MM --> ST
+MM --> ET
+MM --> HI
+ST --> SS : elegir día
+SS --> CS : Confirmar
+CS ..> MM : Volver al menú
+ET --> CA : Cancelar\n(pendiente o aprobado,\nno presencial)
+@enduml

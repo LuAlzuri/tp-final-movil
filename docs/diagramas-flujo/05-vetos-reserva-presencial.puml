@@ -1,0 +1,33 @@
+@startuml 05-vetos-reserva-presencial
+!include _estilo-flujo.iuml
+title Vetos y reserva presencial (veterinario)
+
+|Veterinario|
+start
+:Abrir Detalle del tutor > Vetos;
+if (¿Tiene veto vigente?) then (no)
+  :Aplicar veto\ncon motivo opcional;
+  |Sistema|
+  :Registrar veto vigente;
+  stop
+else (sí)
+endif
+|Veterinario|
+if (¿Qué acción realiza?) then (levantar)
+  :Levantar veto\ncon motivo opcional;
+  |Sistema|
+  :Cerrar veto y reiniciar\nel conteo de cancelaciones;
+  stop
+else (reserva presencial)
+  |Veterinario|
+  :Elegir mascota, día\ny entre 1 y 10 servicios;
+endif
+|Sistema|
+if (¿Cupo, fecha y vacunación válidos?) then (no)
+  :Informar el motivo;
+  stop
+else (sí)
+  :Crear turno Aprobado y presencial\n(el tutor no puede cancelarlo);
+endif
+stop
+@enduml

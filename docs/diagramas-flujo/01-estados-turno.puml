@@ -1,0 +1,31 @@
+@startuml 01-estados-turno
+!include _estilo-flujo.iuml
+title Ciclo de vida de un turno
+hide empty description
+
+state "Pendiente" as P
+state "Aprobado" as A
+state "Rechazado" as R #f8e1e1
+state "Cancelado por tutor" as CT #f8e1e1
+state "Cancelado por veterinario" as CV #f8e1e1
+state "Completado" as C #e2f3ec
+
+[*] --> P : Tutor solicita turno
+[*] --> A : Veterinario registra\nreserva presencial
+P --> A : Veterinario aprueba\n[hay cupo]
+P --> R : Veterinario rechaza
+P --> CT : Tutor cancela
+A --> CT : Tutor cancela\n[no es presencial]
+A --> CV : Veterinario cancela
+A --> C : Veterinario completa\n[fecha del turno ≤ hoy]
+R --> [*]
+CT --> [*]
+CV --> [*]
+C --> [*]
+
+note right of CT
+  Cuenta para el veto automático:
+  3 cancelaciones del tutor
+  aplican un veto.
+end note
+@enduml

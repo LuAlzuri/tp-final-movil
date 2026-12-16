@@ -1,0 +1,27 @@
+@startuml 04-cancelacion-veto-automatico
+!include _estilo-flujo.iuml
+title Cancelación del tutor y veto automático
+
+|Tutor|
+start
+:Abrir "Estados de turnos";
+:Cancelar un turno;
+|Sistema|
+if (¿Es una reserva presencial?) then (sí)
+  :Rechazar: se gestiona\ncon el establecimiento;
+  stop
+else (no)
+endif
+if (¿Está Pendiente o Aprobado?) then (no)
+  :Rechazar cancelación;
+  stop
+else (sí)
+  :Pasar a Cancelado por tutor;
+endif
+:Contar cancelaciones del tutor desde\nel último turno completado o el\núltimo levantamiento de veto;
+if (¿Llegó a 3 cancelaciones?) then (sí)
+  :Aplicar veto automático\na todas sus mascotas;
+else (no)
+endif
+stop
+@enduml
