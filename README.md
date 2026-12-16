@@ -231,7 +231,7 @@ Las fotos se guardan en `turnero_peluqueria/wwwroot/uploads`. Al desplegar, esa 
 - [Diagramas de casos de uso](docs/diagramas-casos-de-uso/): vista general, tutor, veterinario (tutores y perros; agenda y atención; vetos y reservas presenciales), catálogos y administrador. Cada ABMC se modela como un caso «Gestionar …» extendido por sus operaciones.
 - [Diagramas de flujo](docs/diagramas-flujo/): ciclo de vida del turno, solicitud, resolución y cierre de la atención, cancelación con veto automático y reserva presencial.
 - [Diagramas de navegación de pantallas](docs/diagramas-navegacion/): acceso general y un diagrama por rol.
-- [Capturas de pantalla](docs/capturas/): 49 pantallas de la app por rol (acceso, tutor, veterinario y administrador), tomadas en 390 × 844 px con datos de ejemplo. También están en el Anexo C de la documentación.
+- [Capturas de pantalla](docs/capturas/): 49 pantallas de la app por rol (acceso, tutor, veterinario y administrador), todas en tamaño de pantalla de teléfono (390 × 844 px) con datos de ejemplo. También están en el Anexo C de la documentación.
 
 Los diagramas se escriben en PlantUML (`.puml`) junto a su imagen PNG. Para regenerarlos se necesita Java y Graphviz:
 
