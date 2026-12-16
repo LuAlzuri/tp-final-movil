@@ -1,0 +1,39 @@
+@startuml 07-administrador
+!include _estilo.iuml
+left to right direction
+title Administrador: veterinarios, auditoría e informes
+
+actor "Administrador" as A
+
+rectangle "VeteApp - Turnero de peluquería canina" {
+  usecase "Gestionar veterinarios" as GV <<admin>>
+  usecase "Dar de alta veterinario" as GV1 <<admin>>
+  usecase "Dar de baja veterinario" as GV2 <<admin>>
+  usecase "Modificar veterinario" as GV3 <<admin>>
+  usecase "Consultar veterinarios" as GV4 <<admin>>
+
+  usecase "Consultar auditoría" as AU <<admin>>
+  usecase "Consultar movimientos" as AU1 <<admin>>
+  usecase "Consultar errores\nde la API" as AU2 <<admin>>
+
+  usecase "Consultar informes\npor período" as IN <<admin>>
+  usecase "Generar PDF\ndel informe" as IN1 <<admin>>
+
+  usecase "Gestionar catálogos" as GK <<comun>>
+}
+
+A -- GV
+A -- AU
+A -- IN
+A -- GK
+
+GV <.. GV1 : <<extend>>
+GV <.. GV2 : <<extend>>
+GV <.. GV3 : <<extend>>
+GV <.. GV4 : <<extend>>
+
+AU <.. AU1 : <<extend>>
+AU <.. AU2 : <<extend>>
+
+IN <.. IN1 : <<extend>>
+@enduml

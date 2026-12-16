@@ -1,0 +1,52 @@
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam dpi 150
+skinparam padding 4
+skinparam nodesep 25
+skinparam ranksep 60
+skinparam ArrowColor #475569
+skinparam ArrowThickness 1.3
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 13
+skinparam actorStyle stick
+skinparam actor {
+  BorderColor #1e293b
+  BackgroundColor #ffffff
+  FontStyle bold
+}
+skinparam usecase {
+  BackgroundColor #eef2ff
+  BorderColor #3b5b9a
+  BorderThickness 1.4
+}
+skinparam usecase<<tutor>> {
+  BackgroundColor #e0ecfa
+  BorderColor #2f5f98
+}
+skinparam usecase<<vet>> {
+  BackgroundColor #e2f3ec
+  BorderColor #2b6e55
+}
+skinparam usecase<<admin>> {
+  BackgroundColor #efe7f7
+  BorderColor #6a4c93
+}
+skinparam usecase<<comun>> {
+  BackgroundColor #f1f5f9
+  BorderColor #475569
+}
+skinparam rectangle {
+  BackgroundColor #f8fafc
+  BorderColor #475569
+  BorderThickness 1.5
+  RoundCorner 16
+  FontStyle bold
+  FontSize 17
+}
+skinparam note {
+  BackgroundColor #fffbe6
+  BorderColor #b49a3c
+  FontSize 13
+}
+hide stereotype

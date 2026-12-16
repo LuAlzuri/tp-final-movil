@@ -222,6 +222,7 @@ Las fotos se guardan en `turnero_peluqueria/wwwroot/uploads`. Al desplegar, esa 
 
 - [Diagrama entidad-relación](DER-turnero.svg).
 - [Documentación y diagramas de casos de uso](docs/Alzuri_Documentacion_proyectoFinal_completado.docx).
+- [Fuentes PlantUML de los diagramas de casos de uso](docs/diagramas-casos-de-uso/). Se regeneran con `java -jar plantuml.jar -tpng docs/diagramas-casos-de-uso/*.puml` (requiere Graphviz).
 
 ## Hitos de la aplicación móvil
 

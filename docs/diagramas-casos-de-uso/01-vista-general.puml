@@ -1,0 +1,57 @@
+@startuml 01-vista-general
+!include _estilo.iuml
+left to right direction
+title Vista general de casos de uso
+
+actor "Usuario" as U
+actor "Tutor" as T
+actor "Veterinario" as V
+actor "Administrador" as A
+U <|-- T
+U <|-- V
+U <|-- A
+
+rectangle "VeteApp - Turnero de peluquería canina" {
+  usecase "Iniciar sesión" as CU01 <<comun>>
+  usecase "Cerrar sesión" as CU02 <<comun>>
+  usecase "Cambiar contraseña" as CU03 <<comun>>
+
+  usecase "Consultar sus perros" as T1 <<tutor>>
+  usecase "Gestionar sus turnos" as T2 <<tutor>>
+
+  usecase "Gestionar tutores" as V1 <<vet>>
+  usecase "Gestionar perros" as V2 <<vet>>
+  usecase "Gestionar vetos" as V3 <<vet>>
+  usecase "Gestionar cupos diarios" as V4 <<vet>>
+  usecase "Gestionar solicitudes de turno" as V5 <<vet>>
+  usecase "Completar atención" as V6 <<vet>>
+  usecase "Registrar reserva presencial" as V7 <<vet>>
+
+  usecase "Gestionar catálogos" as C1 <<comun>>
+
+  usecase "Gestionar veterinarios" as A1 <<admin>>
+  usecase "Consultar auditoría" as A2 <<admin>>
+  usecase "Consultar informes\npor período" as A3 <<admin>>
+}
+
+U -- CU01
+U -- CU02
+U -- CU03
+
+T -- T1
+T -- T2
+
+V -- V1
+V -- V2
+V -- V3
+V -- V4
+V -- V5
+V -- V6
+V -- V7
+V -- C1
+
+A -- C1
+A -- A1
+A -- A2
+A -- A3
+@enduml

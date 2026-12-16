@@ -1,0 +1,34 @@
+@startuml 05-veterinario-vetos-reservas
+!include _estilo.iuml
+left to right direction
+title Veterinario: vetos y reservas presenciales
+
+actor "Veterinario" as V
+
+rectangle "VeteApp - Turnero de peluquería canina" {
+  usecase "Gestionar vetos" as GV <<vet>>
+  usecase "Consultar vetos\ndel tutor" as GV1 <<vet>>
+  usecase "Aplicar veto" as GV2 <<vet>>
+  usecase "Levantar veto" as GV3 <<vet>>
+
+  usecase "Registrar reserva\npresencial" as RP <<vet>>
+  usecase "Verificar veto vigente" as RP1 <<vet>>
+  usecase "Consultar cupos\ny servicios" as RP2 <<vet>>
+}
+
+V -- GV
+V -- RP
+
+GV <.. GV1 : <<extend>>
+GV <.. GV2 : <<extend>>\n[sin veto vigente]
+GV <.. GV3 : <<extend>>\n[con veto vigente]
+
+RP ..> RP1 : <<include>>
+RP ..> RP2 : <<include>>
+
+note bottom of RP
+  Solo para tutores con veto vigente.
+  El turno queda Aprobado y el
+  tutor no puede cancelarlo.
+end note
+@enduml

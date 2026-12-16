@@ -1,0 +1,29 @@
+@startuml 02-tutor
+!include _estilo.iuml
+left to right direction
+title Tutor: perros y turnos
+
+actor "Tutor" as T
+
+rectangle "VeteApp - Turnero de peluquería canina" {
+  usecase "Consultar sus perros" as T1 <<tutor>>
+  usecase "Gestionar sus turnos" as T2 <<tutor>>
+
+  usecase "Solicitar turno" as T21 <<tutor>>
+  usecase "Cancelar turno" as T22 <<tutor>>
+  usecase "Consultar estado\ne historial de turnos" as T23 <<tutor>>
+
+  usecase "Consultar cupos\ny servicios" as T3 <<tutor>>
+  usecase "Aplicar veto automático" as S1 <<comun>>
+}
+
+T -- T1
+T -- T2
+
+T2 <.. T21 : <<extend>>
+T2 <.. T23 : <<extend>>
+T2 <.. T22 : <<extend>>
+
+T21 ..> T3 : <<include>>
+T22 <.. S1 : <<extend>>\n[3 cancelaciones]
+@enduml
