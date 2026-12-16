@@ -1,0 +1,67 @@
+@startuml 03-navegacion-veterinario
+!include _estilo-nav.iuml
+left to right direction
+title Navegación del veterinario
+
+rectangle "Inicio del\nveterinario" as IV <<inicio>>
+
+rectangle "Turnos" as T <<vet>>
+rectangle "Gestionar solicitudes" as TS <<vet>>
+rectangle "Detalle del turno\n(aprobar, rechazar, cancelar)" as TD <<vet>>
+rectangle "Turnos aprobados" as TA <<vet>>
+rectangle "Completar turno" as TC <<vet>>
+rectangle "Tratamientos" as TT <<dialogo>>
+rectangle "Turnos presenciales\n(tutores vetados)" as TP <<vet>>
+
+rectangle "Listado de tutores" as LT <<vet>>
+rectangle "Nuevo tutor" as NT <<vet>>
+rectangle "Detalle del tutor" as DT <<vet>>
+rectangle "Editar tutor" as ETU <<vet>>
+rectangle "Agregar / editar\nteléfono" as TEL <<vet>>
+rectangle "Sección Vetos\n(aplicar, levantar, historial)" as VT <<vet>>
+rectangle "Reserva presencial" as RP <<vet>>
+rectangle "Listado de perros\ndel tutor" as LP <<vet>>
+rectangle "Nuevo / editar perro\n(foto y patologías)" as FP <<vet>>
+rectangle "Detalle del perro" as DP <<vet>>
+
+rectangle "Cupos" as C <<vet>>
+rectangle "Nuevo cupo" as NC <<vet>>
+rectangle "Detalle del cupo\n(turnos aprobados)" as DC <<vet>>
+rectangle "Editar cupo" as EC <<vet>>
+
+rectangle "Catálogos\n(servicios, tratamientos,\npatologías)" as K <<vet>>
+rectangle "Listado del catálogo" as LK <<vet>>
+rectangle "Nuevo / detalle /\neditar ítem" as FK <<vet>>
+
+IV --> T
+IV --> LT
+IV --> C
+IV --> K
+
+T --> TS
+T --> TA
+T --> TP
+TS --> TD
+TD --> DP : Más información\ndel paciente
+TA --> TC
+TC --> TT : Gestionar
+TP --> RP
+
+LT --> NT
+LT --> DT
+DT --> ETU
+DT --> TEL
+DT --> VT
+VT --> RP : con veto vigente
+DT --> LP : Sus perros:\nGestionar
+DT --> DP : elegir perro
+LP --> FP
+
+C --> NC
+C --> DC
+DC --> EC
+DC --> TD : ver turno
+
+K --> LK
+LK --> FK
+@enduml

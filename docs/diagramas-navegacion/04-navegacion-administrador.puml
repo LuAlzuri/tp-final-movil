@@ -1,0 +1,39 @@
+@startuml 04-navegacion-administrador
+!include _estilo-nav.iuml
+left to right direction
+title Navegación del administrador
+
+rectangle "Inicio del\nadministrador" as IA <<inicio>>
+
+rectangle "Gestionar veterinarios" as V <<admin>>
+rectangle "Nuevo veterinario" as NV <<admin>>
+rectangle "Detalle del veterinario" as DV <<admin>>
+rectangle "Editar veterinario" as EV <<admin>>
+
+rectangle "Gestionar catálogos\n(todos, incluidos tamaños,\ngrupos etarios y estados)" as K <<admin>>
+rectangle "Listado del catálogo" as LK <<admin>>
+rectangle "Nuevo / detalle /\neditar ítem" as FK <<admin>>
+
+rectangle "Consultar auditoría" as A <<admin>>
+rectangle "Movimientos" as AM <<admin>>
+rectangle "Errores de la API" as AE <<admin>>
+
+rectangle "Generar informes" as I <<admin>>
+rectangle "Informe por período\n(grilla)" as IV <<admin>>
+rectangle "PDF del informe\n(compartir)" as IP <<admin>>
+
+IA --> V
+IA --> K
+IA --> A
+IA --> I
+
+V --> NV
+V --> DV
+DV --> EV
+K --> LK
+LK --> FK
+A --> AM
+A --> AE
+I --> IV : Ver informe
+I --> IP : Generar PDF
+@enduml

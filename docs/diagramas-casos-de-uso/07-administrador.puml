@@ -16,8 +16,9 @@ rectangle "VeteApp - Turnero de peluquería canina" {
   usecase "Consultar movimientos" as AU1 <<admin>>
   usecase "Consultar errores\nde la API" as AU2 <<admin>>
 
-  usecase "Consultar informes\npor período" as IN <<admin>>
-  usecase "Generar PDF\ndel informe" as IN1 <<admin>>
+  usecase "Generar informes" as IN <<admin>>
+  usecase "Consultar informe\npor período" as IN1 <<admin>>
+  usecase "Exportar informe\na PDF" as IN2 <<admin>>
 
   usecase "Gestionar catálogos" as GK <<comun>>
 }
@@ -36,4 +37,5 @@ AU <.. AU1 : <<extend>>
 AU <.. AU2 : <<extend>>
 
 IN <.. IN1 : <<extend>>
+IN <.. IN2 : <<extend>>
 @enduml
