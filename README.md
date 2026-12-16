@@ -1,10 +1,10 @@
-# Turnero Peluquería 1.0.2 — Prueba Android
+# Turnero Peluquería 1.0.3 — Prueba Android
 
 [Descargar APK](./Turnero-Peluqueria-arm64-prueba.apk?raw=true)
 
-Esta rama de distribución contiene la APK 1.0.2 (código 3). Se mantiene el nombre de archivo usado por las versiones anteriores.
+Esta rama de distribución contiene la APK 1.0.3 (código 4). Se mantiene el nombre de archivo usado por las versiones anteriores.
 
-Incluye las correcciones del diálogo e historial de vetos, la gestión de reservas presenciales, los horarios argentinos de auditoría y el inicio del tutor con solo cerrar sesión en el footer.
+Se compiló desde el `main` actual e incluye, además de lo de la 1.0.2, el cambio de contraseña, la eliminación de la foto de la mascota al guardar, la previsualización, descarga y detalle de turnos en los informes PDF, y la nueva pantalla de arranque e ícono de VeteApp.
 
 ## Instalación
 
@@ -17,11 +17,11 @@ Requisitos: Android 7.0 (API 24) o superior, procesador ARM64 (`arm64-v8a`) y co
 
 ## Verificación
 
-- Versión 1.0.2; código 3; paquete `ar.turneropeluqueria.app`.
+- Versión 1.0.3; código 4; paquete `ar.turneropeluqueria.app`.
 - Compilación Debug de prueba con ensamblados y runtime incluidos; no requiere Visual Studio ni depurador en el teléfono.
-- Firma APK v2 y v3 verificada; archivo SHA-256 incluido para comprobar la integridad.
-- JavaScript y ensamblado empaquetados verificados con la corrección del atributo rechazado por el WebView.
+- Firma APK v2 y v3 verificada con `apksigner`; archivo SHA-256 incluido para comprobar la integridad.
+- Compilada en GitHub Actions (Ubuntu, .NET 10, workload `maui-android`).
 - No contiene el archivo privado de firma ni credenciales de usuarios.
 - Instalación y ejecución en un teléfono físico todavía no verificadas; versión preliminar.
 
-Código fuente: commit `e74cca82701933946d527887ee60e9f22a1ad1a2`, rama `Corregir-dialogo-vetos-android`.
+Código fuente: commit `edd0138afb62a024aacee7ecc7c2c44e7f55ad7d`, rama `main`.
